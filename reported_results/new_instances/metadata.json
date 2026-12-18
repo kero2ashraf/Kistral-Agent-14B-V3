@@ -1,0 +1,11 @@
+{
+  "model": "ministral-3:14b",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "suite": "new",
+  "tasks_per_configuration": 30,
+  "configs": [
+    "Kistral v2",
+    "Kistral v3"
+  ],
+  "note": "Custom tests. Earlier suites are regression; new suite uses new instances. Both modes evaluated with bounded-power grader v3; original published scores are unchanged."
+}

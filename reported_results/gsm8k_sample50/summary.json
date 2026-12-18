@@ -1,0 +1,22 @@
+{
+  "direct": {
+    "correct": 9,
+    "n": 50,
+    "accuracy_pct": 18.0,
+    "median_seconds": 1.077,
+    "mean_input_tokens": 98.92,
+    "mean_output_tokens": 11.58,
+    "requests": 50,
+    "tool_calls": 0
+  },
+  "v3": {
+    "correct": 32,
+    "n": 50,
+    "accuracy_pct": 64.0,
+    "median_seconds": 5.757,
+    "mean_input_tokens": 947.76,
+    "mean_output_tokens": 64.82,
+    "requests": 143,
+    "tool_calls": 43
+  }
+}
