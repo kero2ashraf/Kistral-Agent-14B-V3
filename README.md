@@ -1,7 +1,8 @@
 # KISTRAL-14B V3
-**Local agentic intelligence framework — powered by Ministral 3**
 
-Kistral is an experimental Python orchestration layer around unchanged Ministral 3 14B weights (13.9B parameters, Q4_K_M in the reported runs). It uses local Ollama inference, bounded arithmetic, a synthetic store lookup/aggregation tool, restricted Python code tracing, integer-range processing, evidence-based answer selection and structured execution traces. It is not a newly trained LLM.
+**A Local AI Agent Powered by Ministral 3**
+
+KISTRAL-14B is a locally executable AI agent built on top of the Ministral 3 14B language model. It extends the base model's capabilities through agentic workflows, multi-step tool execution, arithmetic reasoning, data retrieval, Python code tracing, and evidence-based verification, without modifying the original model weights.
 
 ## Quick start
 Requires Python 3.10+ and Ollama. No API keys, cloud inference, or weights shipped here.
