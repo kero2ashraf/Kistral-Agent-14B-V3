@@ -1,0 +1,9 @@
+test_actual_raster_pdf_recognition_and_cache (test_pdf_ocr.OCRTests.test_actual_raster_pdf_recognition_and_cache) ... ok
+test_missing_ocr_actionable (test_pdf_ocr.OCRTests.test_missing_ocr_actionable) ... ok
+test_native_text_not_ocr (test_pdf_ocr.OCRTests.test_native_text_not_ocr) ... ok
+test_watermark_is_not_content (test_pdf_ocr.OCRTests.test_watermark_is_not_content) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.939s
+
+OK

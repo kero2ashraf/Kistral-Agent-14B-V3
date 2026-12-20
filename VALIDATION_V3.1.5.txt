@@ -1,0 +1,10 @@
+test_failed_review_preserves_draft (test_repeat_recovery.RecoveryTests.test_failed_review_preserves_draft) ... ok
+test_nonstream_http_error (test_repeat_recovery.RecoveryTests.test_nonstream_http_error) ... ok
+test_stream_abort_retries_once_and_resets_preview (test_repeat_recovery.RecoveryTests.test_stream_abort_retries_once_and_resets_preview) ... ok
+test_two_abort_no_infinite_loop (test_repeat_recovery.RecoveryTests.test_two_abort_no_infinite_loop) ... ok
+test_unrelated_server_error_not_retried (test_repeat_recovery.RecoveryTests.test_unrelated_server_error_not_retried) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK

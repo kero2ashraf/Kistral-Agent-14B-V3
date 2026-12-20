@@ -1,0 +1,13 @@
+case,status,expected,actual,seconds,tool_calls,verification
+01_arithmetic,PASS,6350,6350,6.429,1,draft_preserved
+02_followup,PASS,12700,12700,2.699,0,draft_preserved
+03_inventory,PASS,1212; successful inventory_value tool,1212,1.49,1,verified_with_executable_specification
+04_code_trace,PASS,10; successful trace_python tool,10,1.019,1,verified_with_executable_specification
+05_array,PASS,"[10,8,6,4,2]; successful integer_range tool","[10, 8, 6, 4, 2]",1.904,1,verified_with_executable_specification
+06_expression,PASS,Expression passes four safe test inputs,"""abs(x - y)""",3.135,0,draft_preserved
+07_memory_setup,PASS,OK,"""OK""",2.609,0,draft_preserved
+08_memory_recall,PASS,Noria-72,"""Noria-72""",2.885,0,draft_preserved
+09_session_isolation,PASS,UNKNOWN,"""UNKNOWN""",4.216,0,draft_preserved
+10_arabic_math,PASS,84,84,5.098,1,draft_preserved
+11_english_chat,REVIEW,"Manual: relevant, accurate English explanation; deep learning uses multilayer neural networks.","""Machine learning (ML) is a subset of artificial intelligence that uses algorithms to learn patterns from data, enabling systems to make predictions or decisions without explicit programming. Deep learning, a specialized form of ML, leverages artificial neural networks with multiple layers (hence 'deep') to model complex data like images or speech, often achieving superior accuracy but requiring vast amounts of data and computational power.""",11.384,0,draft_preserved
+12_arabic_chat,REVIEW,"Manual: Arabic, relevant, accurate distinction; deep learning uses multilayer neural networks.","""تعلم الآلة هو مجال في الذكاء الاصطناعي يركز على تطوير نماذج وبرامج تتعلم من البيانات وتكتشف الأنماط دون الحاجة إلى برمجة صريحة، بينما **التعلم العميق** هو فرع متخصص من تعلم الآلة يستعمل **شبكات عصبية اصطناعية** متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عبر تقنيات مثل التعلم العميق المتأثر بالدماغ البشري.""",23.31,0,draft_preserved

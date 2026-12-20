@@ -1,0 +1,18 @@
+test_attachments_limits (test_multimodal_streaming.AttachmentsTests.test_attachments_limits) ... ok
+test_combined_files_images_sent_to_current_user (test_multimodal_streaming.AttachmentsTests.test_combined_files_images_sent_to_current_user) ... ok
+test_image_only_prompt_no_template_or_contract (test_multimodal_streaming.AttachmentsTests.test_image_only_prompt_no_template_or_contract) ... ok
+test_image_validation_resize_cache (test_multimodal_streaming.AttachmentsTests.test_image_validation_resize_cache) ... ok
+test_previews_arrive_before_done (test_multimodal_streaming.StreamTests.test_previews_arrive_before_done) ... ok
+test_tool_payload_not_displayed (test_multimodal_streaming.StreamTests.test_tool_payload_not_displayed) ... ok
+test_transport_sends_stream_true_and_final_counts (test_multimodal_streaming.StreamTests.test_transport_sends_stream_true_and_final_counts) ... ok
+test_truncated_stream_not_accepted (test_multimodal_streaming.StreamTests.test_truncated_stream_not_accepted) ... ok
+test_unicode_and_escapes (test_multimodal_streaming.StreamTests.test_unicode_and_escapes) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.832s
+
+OK
+----------------------------------------------------------------------
+Ran 55 tests in 1.080s
+
+OK (skipped=1)

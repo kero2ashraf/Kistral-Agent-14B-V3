@@ -1,0 +1,15 @@
+11_english_chat
+Rubric: Manual: relevant, accurate English explanation; deep learning uses multilayer neural networks.
+Answer: {
+  "text": "المachine learning (تعلم الآلة) هو فرع من علوم الحاسوب يركز على تطوير أنظمة يمكنها التعلم من البيانات وتحسين أدائها مع الوقت دون برمجة صريحة، بينما deep learning (التعلم العميق) هو فرع متخصص من machine learning يستخدِم شبكات عصبية اصطناعية متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عن طريق تقليد بنية الدماغ البشري. يمكن اعتبار deep learning أداة قوية ضمن مجال machine learning، حيث يوفر دقة أعلى في مهام مثل التعرف على الصور والتعرف على الصوت، لكنه يتطلب كميات هائلة من البيانات والموارد الحوسبية.",
+  "type": "any"
+}
+Human assessment: [PASS / FAIL]
+
+12_arabic_chat
+Rubric: Manual: Arabic, relevant, accurate distinction; deep learning uses multilayer neural networks.
+Answer: {
+  "text": "تعلم الآلة (Machine Learning) هو مجال من علوم الحاسوب يعتمد على تدريب نماذج على بيانات لتوقع نتائج أو تصنيف معلومات بناءً على قواعد بسيطة أو نماذج إحصائية، مثل التصنيفات أو التنبؤات الخطية. أما التعلم العميق (Deep Learning) فهو فرع متقدم من تعلم الآلة يستخدم شبكات عصبية اصطناعية متعددة الطبقات لتحليل البيانات بشكل أكثر تعقيدًا ودقة، خاصة في مهام مثل التعرف على الصور أو معالجة اللغة الطبيعية، حيث يتفوق في استخراج الميزات بشكل تلقائي من البيانات."
+}
+Human assessment: [PASS / FAIL]
+

@@ -1,0 +1,10 @@
+11_english_chat
+Rubric: Manual: relevant, accurate English explanation; deep learning uses multilayer neural networks.
+Answer: Machine learning (ML) is a subset of artificial intelligence that uses algorithms to learn patterns from data, enabling systems to make predictions or decisions without explicit programming. Deep learning, a specialized form of ML, leverages artificial neural networks with multiple layers (hence 'deep') to model complex data like images or speech, often achieving superior accuracy but requiring vast amounts of data and computational power.
+Human assessment: [PASS / FAIL]
+
+12_arabic_chat
+Rubric: Manual: Arabic, relevant, accurate distinction; deep learning uses multilayer neural networks.
+Answer: تعلم الآلة هو مجال في الذكاء الاصطناعي يركز على تطوير نماذج وبرامج تتعلم من البيانات وتكتشف الأنماط دون الحاجة إلى برمجة صريحة، بينما **التعلم العميق** هو فرع متخصص من تعلم الآلة يستعمل **شبكات عصبية اصطناعية** متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عبر تقنيات مثل التعلم العميق المتأثر بالدماغ البشري.
+Human assessment: [PASS / FAIL]
+
