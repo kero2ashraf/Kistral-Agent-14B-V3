@@ -48,4 +48,4 @@ if __name__=="__main__":
     except Exception as exc:
         import traceback
         traceback.print_exc(file=sys.stderr)
-        emit("error",message=friendly_error(exc))
+        emit("error",message=friendly_error(exc),error_type=type(exc).__name__,detail=traceback.format_exc())

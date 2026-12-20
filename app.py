@@ -159,7 +159,14 @@ def active_job():
             ss.dictation_text=event["text"]
             ss.job=None;ss.jobmeta=None;ss.live_text="";st.rerun()
         elif kind=="error":
-            ss.last_notice={"status":"error","text":event["message"]}
+            error_type = event.get("error_type", "")
+            detail = event.get("detail")
+            if detail:
+                print(f"Kistral {meta['kind']} worker failed:\n{detail}", flush=True)
+            message = event["message"]
+            if meta["kind"] == "dictation" and error_type:
+                message += f" [Dictation: {error_type}]"
+            ss.last_notice={"status":"error","text":message}
             ss.job=None;ss.jobmeta=None;ss.live_text="";st.rerun()
     if meta["kind"]=="chat":show_message(meta["user"])
     with st.chat_message("assistant",avatar="🤖"):
