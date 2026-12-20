@@ -5,6 +5,7 @@ import base64
 import hashlib
 from collections import OrderedDict
 from jobs import Job
+import ollama_backend
 from pdf_ocr import ocr_language
 import streamlit as st
 from file_context import EXTENSIONS
@@ -42,8 +43,10 @@ def reset_job():
     ss.job=None;ss.jobmeta=None;ss.live_text="";ss.live_stage=""
 
 busy=ss.job is not None
+hosted_model=ollama_backend.is_hosted()
 with st.sidebar:
-    st.markdown('<div><span class="k-logo">K</span><span class="k-name">KISTRAL</span></div><div class="k-sub">V3.2.0 · LOCAL INTELLIGENCE</div>',unsafe_allow_html=True)
+    model_label = "HOSTED INFERENCE" if hosted_model else "LOCAL INTELLIGENCE"
+    st.markdown(f'<div><span class="k-logo">K</span><span class="k-name">KISTRAL</span></div><div class="k-sub">V3.2.0 · {model_label}</div>',unsafe_allow_html=True)
     if st.button("＋ New conversation",use_container_width=True):
         reset_job();ss.history=[];ss.attachment_cache.clear();ss.last_notice=None;ss.last_prompt=""
         ss.file_key+=1;ss.audio_key+=1;ss.dictation_text="";st.rerun()
@@ -61,16 +64,20 @@ with st.sidebar:
     st.caption("Up to 3 images and 4 documents, 10 MB each.")
     st.divider()
     state,model=ss.status
-    st.caption("LOCAL MODEL");st.write(model)
+    st.caption("HOSTED MODEL" if hosted_model else "LOCAL MODEL");st.write(model)
     if state=="ready":st.success("Ollama connected")
-    elif state=="missing":st.warning("Model not installed")
+    elif state=="missing":st.warning("Model unavailable on the selected backend")
+    elif state=="unauthorized":st.warning("Ollama rejected the backend credentials")
     else:st.warning("Ollama offline")
     if st.button("Refresh connection",use_container_width=True,disabled=busy):
         ss.status=model_status();st.rerun()
     st.divider()
     show_trace=st.toggle("Show tool execution",value=False)
     stream_enabled=st.toggle("Stream answers live",value=True,disabled=busy)
-    st.caption("Local inference · attachments and conversation stay in this session.")
+    if hosted_model:
+        st.caption("Prompts, images and relevant document excerpts are sent to the configured model server.")
+    else:
+        st.caption("Local inference · attachments and conversation stay in this session.")
 
 def attachment_key(upload):
     return hashlib.sha256((upload.name+"|"+ocr_mode+"|"+ocr_language()).encode()+upload.getvalue()).hexdigest()
@@ -197,7 +204,7 @@ else:
                     st.text_area("OCR/text preview",full[:16000],height=220,disabled=True,key="preview_"+attachment_key(u))
                     st.download_button("Download extracted text",full,file_name=u.name+".txt",mime="text/plain",key="download_"+attachment_key(u))
     with st.expander("🎙 Dictation / الإملاء الصوتي"):
-        st.caption("Local Whisper speech-to-text. Optional requirements; first use may download model weights. Audio is not sent to a cloud API.")
+        st.caption("The app server runs Whisper and processes the recording. First use may download the model weights.")
         speech_language=st.radio("Speech language",["auto","en","ar"],format_func=lambda x:{"auto":"Auto","en":"English","ar":"العربية"}[x],horizontal=True,key="speech_language")
         recording=st.audio_input("Record a message",key=f"audio_{ss.audio_key}")
         if st.button("Transcribe recording",disabled=recording is None,use_container_width=True):

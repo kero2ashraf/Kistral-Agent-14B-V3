@@ -6,6 +6,7 @@ import time
 import urllib.request
 import urllib.error
 import kistral
+import ollama_backend
 from adaptive import choose, MODES
 from file_context import select
 from streaming import read_stream
@@ -138,11 +139,10 @@ def local_request(messages, budget, timeout, *, on_preview=None, num_ctx=4096, r
              "keep_alive":"10m"}
     if recovery:
         payload["options"].update({"temperature":0.2,"seed":43,"repeat_penalty":1.15,"repeat_last_n":64})
-    req=urllib.request.Request(kistral.v1.URL,data=json.dumps(payload).encode(),
-                               headers={"Content-Type":"application/json"})
+    req=ollama_backend.request("/api/chat",payload)
     try:
         deadline=time.monotonic()+timeout
-        with urllib.request.urlopen(req,timeout=timeout) as response:
+        with ollama_backend.open_request(req,timeout=timeout) as response:
             if on_preview is not None:return read_stream(response,on_preview,deadline)
             data=json.load(response)
     except urllib.error.HTTPError as exc:
@@ -346,12 +346,15 @@ def chat_turn(prompt, history=(), request=None, language_preference="auto", *,
     return result
 
 def model_status():
-    """Read model names from the local Ollama server, not an external API."""
+    """Check model availability on the configured Ollama server."""
     try:
-        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags",timeout=2) as r:
+        req=ollama_backend.request("/api/tags")
+        with ollama_backend.open_request(req,timeout=5 if ollama_backend.is_hosted() else 2) as r:
             data=json.load(r)
         names={m.get("name") or m.get("model") for m in data.get("models",[])}
         return ("ready" if kistral.BASE in names else "missing",kistral.BASE)
+    except urllib.error.HTTPError as exc:
+        return ("unauthorized" if exc.code in (401,403) else "offline",kistral.BASE)
     except (OSError,ValueError,TypeError,AttributeError):
         return ("offline",kistral.BASE)
 
@@ -359,12 +362,16 @@ def friendly_error(exc):
     if isinstance(exc,RepeatLimitError):
         return "Ollama stopped repetitive output. Automatic recovery could not finish. Try a narrower question, a new conversation, or Deep mode. No incomplete answer was saved."
     if isinstance(exc, urllib.error.HTTPError):
+        if ollama_backend.is_hosted():
+            return f"Hosted Ollama returned HTTP {exc.code}. Ask the app owner to check the backend."
         if exc.code==404:
             return f"Model unavailable. Run: ollama pull {kistral.BASE}"
         return f"Ollama returned HTTP {exc.code}. Check the local Ollama logs, then retry."
     if isinstance(exc,TimeoutError):
         return "Response time budget reached. Try Deep mode or a narrower question."
     if isinstance(exc,(urllib.error.URLError,ConnectionError,OSError)):
+        if ollama_backend.is_hosted():
+            return "Cannot reach the hosted Ollama backend. Ask the app owner to check the connection."
         return "Cannot reach Ollama. Open Ollama or run 'ollama serve' in another terminal, then retry."
     if isinstance(exc,ValueError):
         return str(exc)

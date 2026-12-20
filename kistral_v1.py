@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Local agent and reproducible pilot benchmark for Kistral-14B."""
 import argparse, ast, csv, json, math, operator, os, pathlib, platform, statistics, time, urllib.request
+import ollama_backend
+
 BASE = os.getenv("KISTRAL_MODEL", "ministral-3:14b")
-URL = "http://127.0.0.1:11434/api/chat"
 RECORDS = {"AX17":{"stock":17,"price":42}, "BX24":{"stock":6,"price":83},
            "CX31":{"stock":29,"price":15}, "DX42":{"stock":11,"price":68},
            "EX53":{"stock":3,"price":117}, "FX64":{"stock":24,"price":33}}
@@ -48,8 +49,8 @@ Do not invent tool results."""
 def request(messages, budget=384):
     payload={"model":BASE,"messages":messages,"stream":False,"format":"json",
              "options":{"num_ctx":4096,"temperature":0,"num_predict":budget,"seed":42},"keep_alive":"10m"}
-    req=urllib.request.Request(URL,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
-    with urllib.request.urlopen(req,timeout=600) as r: d=json.load(r)
+    req=ollama_backend.request("/api/chat",payload)
+    with ollama_backend.open_request(req,timeout=600) as r: d=json.load(r)
     content=d["message"]["content"]
     try: obj=json.loads(content)
     except json.JSONDecodeError: obj={"invalid_response":content}
