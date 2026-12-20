@@ -1,0 +1,19 @@
+test_invalid_audio (test_jobs_dictation.DictationTests.test_invalid_audio) ... ok
+test_local_transcription_path (test_jobs_dictation.DictationTests.test_local_transcription_path) ... ok
+test_cancel_real_process (test_jobs_dictation.JobTests.test_cancel_real_process) ... ok
+test_real_worker_greeting (test_jobs_dictation.JobTests.test_real_worker_greeting) ... ok
+test_worker_cache_metadata (test_jobs_dictation.JobTests.test_worker_cache_metadata) ... ok
+test_tsv_confidence (test_jobs_dictation.OCRQualityTests.test_tsv_confidence) ... ok
+test_actual_raster_pdf_recognition_and_cache (test_pdf_ocr.OCRTests.test_actual_raster_pdf_recognition_and_cache) ... ok
+test_missing_ocr_actionable (test_pdf_ocr.OCRTests.test_missing_ocr_actionable) ... ok
+test_native_text_not_ocr (test_pdf_ocr.OCRTests.test_native_text_not_ocr) ... ok
+test_watermark_is_not_content (test_pdf_ocr.OCRTests.test_watermark_is_not_content) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.942s
+
+OK
+----------------------------------------------------------------------
+Ran 75 tests in 3.347s
+
+OK (skipped=2)

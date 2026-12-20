@@ -1,0 +1,51 @@
+test_deep_protects_math_even_in_fast (test_adaptive.AdaptiveTests.test_deep_protects_math_even_in_fast) ... ok
+test_direct_evidence_uses_no_model (test_adaptive.AdaptiveTests.test_direct_evidence_uses_no_model) ... ok
+test_doc_cannot_be_controller_contract (test_adaptive.AdaptiveTests.test_doc_cannot_be_controller_contract) ... ok
+test_document_in_primary_only (test_adaptive.AdaptiveTests.test_document_in_primary_only) ... ok
+test_retry_escalates (test_adaptive.AdaptiveTests.test_retry_escalates) ... ok
+test_simple_reduces_budget_and_requests (test_adaptive.AdaptiveTests.test_simple_reduces_budget_and_requests) ... ok
+test_timeout_review_keeps_valid_draft (test_adaptive.AdaptiveTests.test_timeout_review_keeps_valid_draft) ... ok
+test_tool_review_retained (test_adaptive.AdaptiveTests.test_tool_review_retained) ... ok
+test_unknown_is_balanced (test_adaptive.AdaptiveTests.test_unknown_is_balanced) ... ok
+test_bad_type_and_size (test_adaptive.FileTests.test_bad_type_and_size) ... ok
+test_cache_by_content (test_adaptive.FileTests.test_cache_by_content) ... ok
+test_docx_extraction (test_adaptive.FileTests.test_docx_extraction) ... ok
+test_full_small_document (test_adaptive.FileTests.test_full_small_document) ... ok
+test_relevant_excerpt_and_partial (test_adaptive.FileTests.test_relevant_excerpt_and_partial) ... ok
+test_scanned_or_blank_pdf_is_rejected (test_adaptive.FileTests.test_scanned_or_blank_pdf_is_rejected) ... ok
+test_answer_rendering (test_chat.ChatTests.test_answer_rendering) ... ok
+test_controller_preserved (test_chat.ChatTests.test_controller_preserved) ... ok
+test_conversation_injected (test_chat.ChatTests.test_conversation_injected) ... ok
+test_history_limit (test_chat.ChatTests.test_history_limit) ... ok
+test_invalid_question (test_chat.ChatTests.test_invalid_question) ... ok
+test_tool_loop (test_chat.ChatTests.test_tool_loop) ... ok
+test_language_map_arabic (test_chat_language.LanguageTests.test_language_map_arabic) ... ok
+test_language_map_english (test_chat_language.LanguageTests.test_language_map_english) ... ok
+test_strict_outputs_untouched (test_chat_language.LanguageTests.test_strict_outputs_untouched) ... ok
+test_wrong_language_retries (test_chat_language.LanguageTests.test_wrong_language_retries) ... ok
+test_auto_arabic_greeting (test_chat_routing.RoutingTests.test_auto_arabic_greeting) ... ok
+test_auto_english_greeting (test_chat_routing.RoutingTests.test_auto_english_greeting) ... ok
+test_compound_greeting_keeps_agent (test_chat_routing.RoutingTests.test_compound_greeting_keeps_agent) ... ok
+test_forced_languages (test_chat_routing.RoutingTests.test_forced_languages) ... ok
+test_invalid_language (test_chat_routing.RoutingTests.test_invalid_language) ... ok
+test_preferred_language_prose_retry (test_chat_routing.RoutingTests.test_preferred_language_prose_retry) ... ok
+test_structured_output_preserved (test_chat_routing.RoutingTests.test_structured_output_preserved) ... ok
+test_thanks_not_model_inference (test_chat_routing.RoutingTests.test_thanks_not_model_inference) ... ok
+test_numeric (test_external.ExternalTests.test_numeric) ... ok
+test_question_only (test_external.ExternalTests.test_question_only) ... ok
+test_reference (test_external.ExternalTests.test_reference) ... ok
+test_sample (test_external.ExternalTests.test_sample) ... ok
+test_score (test_external.ExternalTests.test_score) ... ok
+test_summary (test_external.ExternalTests.test_summary) ... ok
+test_chat_flow (test_ui.UITests.test_chat_flow) ... skipped 'Install requirements-chat.txt for this test'
+test_bounded_power (test_v3.Tests.test_bounded_power) ... ok
+test_inventory_regression (test_v3.Tests.test_inventory_regression) ... ok
+test_new_contracts (test_v3.Tests.test_new_contracts) ... ok
+test_previous_contracts (test_v3.Tests.test_previous_contracts) ... ok
+test_three_inventory_items (test_v3.Tests.test_three_inventory_items) ... ok
+test_v2_unchanged (test_v3.Tests.test_v2_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.404s
+
+OK (skipped=1)

@@ -1,0 +1,560 @@
+{
+  "metadata": {
+    "benchmark": "Kistral V3.1 live chat checks",
+    "model": "ministral-3:14b",
+    "model_info": [
+      {
+        "name": "ministral-3:14b",
+        "model": "ministral-3:14b",
+        "modified_at": "2026-12-20T00:19:11.343732604+02:00",
+        "size": 9082537546,
+        "digest": "4760c35aeb9d9e9c6174c2492562c0b999e80a222804fd96b1915ab72bbcdcf7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "mistral3",
+          "families": [
+            "mistral3"
+          ],
+          "parameter_size": "13.9B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 5120,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools"
+        ]
+      }
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "time_utc": "2026-12-19T22:25:32.524961+00:00",
+    "code_sha256": {
+      "kistral.py": "9b569e59ca3d1de05964237be35d89387aa16aeef34376feafebcdf1cf3e832f",
+      "chat_core.py": "f5b51bc72532c8aa9ad40b424fb36a933713949e8d0f9fd1687c1bc12e3b9d10",
+      "live_chat_test.py": "f802be6d8337c59160b90f3d22ad239d44b123d62e508e7d7ddbba45cc57739f"
+    },
+    "counts": {
+      "PASS": 10,
+      "FAIL": 0,
+      "ERROR": 0,
+      "REVIEW": 2
+    },
+    "note": "Project-authored live integration checks, not external model benchmark. REVIEW requires human assessment."
+  },
+  "cases": [
+    {
+      "case": "01_arithmetic",
+      "session": "math",
+      "status": "PASS",
+      "prompt": "Calculate 125 * 48 + 350. Return an integer.",
+      "expected": "6350",
+      "elapsed_seconds": 5.834,
+      "result": {
+        "answer": 6350,
+        "draft": 6350,
+        "verification": "draft_preserved",
+        "seconds": 5.834,
+        "input_tokens": 1005,
+        "output_tokens": 70,
+        "requests": 3,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "calculate",
+              "args": {
+                "expression": "125*48+350"
+              }
+            },
+            "result": {
+              "value": 6350
+            },
+            "source": "model"
+          }
+        ],
+        "responses": [
+          {
+            "action": "tool",
+            "name": "calculate",
+            "args": {
+              "expression": "125*48+350"
+            }
+          },
+          {
+            "action": "final",
+            "answer": 6350
+          },
+          {
+            "action": "keep",
+            "answer": 6350,
+            "evidence_index": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": "02_followup",
+      "session": "math",
+      "status": "PASS",
+      "prompt": "Double your previous numeric answer. Return an integer.",
+      "expected": "12700",
+      "elapsed_seconds": 2.599,
+      "result": {
+        "answer": 12700,
+        "draft": 12700,
+        "verification": "draft_preserved",
+        "seconds": 2.599,
+        "input_tokens": 520,
+        "output_tokens": 32,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": 12700
+          },
+          {
+            "action": "revise",
+            "answer": null,
+            "evidence_index": -1
+          }
+        ]
+      }
+    },
+    {
+      "case": "03_inventory",
+      "session": "inventory",
+      "status": "PASS",
+      "prompt": "Use store lookup. Return the combined inventory value for AX17 and BX24 as an integer.",
+      "expected": "1212; successful inventory_value tool",
+      "elapsed_seconds": 1.461,
+      "result": {
+        "answer": 1212,
+        "draft": 1212,
+        "verification": "verified_with_executable_specification",
+        "seconds": 1.461,
+        "input_tokens": 524,
+        "output_tokens": 13,
+        "requests": 1,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "inventory_value",
+              "args": {
+                "skus": [
+                  "AX17",
+                  "BX24"
+                ]
+              }
+            },
+            "result": {
+              "items": [
+                {
+                  "sku": "AX17",
+                  "stock": 17,
+                  "price": 42,
+                  "value": 714
+                },
+                {
+                  "sku": "BX24",
+                  "stock": 6,
+                  "price": 83,
+                  "value": 498
+                }
+              ],
+              "value": 1212
+            },
+            "source": "controller"
+          }
+        ],
+        "responses": [
+          {
+            "action": "final",
+            "answer": 1212
+          }
+        ]
+      }
+    },
+    {
+      "case": "04_code_trace",
+      "session": "trace",
+      "status": "PASS",
+      "prompt": "What integer does this Python snippet print?\ns = 0\nfor i in range(5):\n    s += i\nprint(s)",
+      "expected": "10; successful trace_python tool",
+      "elapsed_seconds": 1.015,
+      "result": {
+        "answer": 10,
+        "draft": 10,
+        "verification": "verified_with_executable_specification",
+        "seconds": 1.015,
+        "input_tokens": 484,
+        "output_tokens": 11,
+        "requests": 1,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "trace_python",
+              "args": {
+                "code": "s = 0\nfor i in range(5):\n    s += i\nprint(s)"
+              }
+            },
+            "result": {
+              "outputs": [
+                10
+              ],
+              "steps": 21
+            },
+            "source": "controller"
+          }
+        ],
+        "responses": [
+          {
+            "action": "final",
+            "answer": 10
+          }
+        ]
+      }
+    },
+    {
+      "case": "05_array",
+      "session": "array",
+      "status": "PASS",
+      "prompt": "Return a JSON array of the even integers from 2 through 10 inclusive, in descending order.",
+      "expected": "[10,8,6,4,2]; successful integer_range tool",
+      "elapsed_seconds": 1.894,
+      "result": {
+        "answer": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ],
+        "draft": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ],
+        "verification": "verified_with_executable_specification",
+        "seconds": 1.894,
+        "input_tokens": 481,
+        "output_tokens": 19,
+        "requests": 1,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "integer_range",
+              "args": {
+                "start": 2,
+                "end": 10,
+                "parity": "even",
+                "order": "descending"
+              }
+            },
+            "result": {
+              "values": [
+                10,
+                8,
+                6,
+                4,
+                2
+              ]
+            },
+            "source": "controller"
+          }
+        ],
+        "responses": [
+          {
+            "action": "final",
+            "answer": [
+              10,
+              8,
+              6,
+              4,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "06_expression",
+      "session": "expression",
+      "status": "PASS",
+      "prompt": "Write a single Python expression using variables x and y for the absolute difference of x and y. Return the expression as a string.",
+      "expected": "Expression passes four safe test inputs",
+      "elapsed_seconds": 3.111,
+      "result": {
+        "answer": "abs(x - y)",
+        "draft": "abs(x - y)",
+        "verification": "draft_preserved",
+        "seconds": 3.111,
+        "input_tokens": 525,
+        "output_tokens": 39,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "abs(x - y)"
+          },
+          {
+            "action": "review",
+            "decision": "keep",
+            "answer": "abs(x - y)",
+            "evidence_index": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": "07_memory_setup",
+      "session": "memory",
+      "status": "PASS",
+      "prompt": "For this conversation my project label is Noria-72. Confirm by replying exactly OK.",
+      "expected": "OK",
+      "elapsed_seconds": 2.587,
+      "result": {
+        "answer": "OK",
+        "draft": "OK",
+        "verification": "draft_preserved",
+        "seconds": 2.587,
+        "input_tokens": 510,
+        "output_tokens": 31,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "OK"
+          },
+          {
+            "action": "review",
+            "decision": "keep",
+            "answer": "OK",
+            "evidence_index": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": "08_memory_recall",
+      "session": "memory",
+      "status": "PASS",
+      "prompt": "What is my project label? Reply with only the exact label.",
+      "expected": "Noria-72",
+      "elapsed_seconds": 2.846,
+      "result": {
+        "answer": "Noria-72",
+        "draft": "Noria-72",
+        "verification": "draft_preserved",
+        "seconds": 2.846,
+        "input_tokens": 524,
+        "output_tokens": 36,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "Noria-72"
+          },
+          {
+            "action": "revise",
+            "answer": "**Unable to determine**",
+            "evidence_index": -1
+          }
+        ]
+      }
+    },
+    {
+      "case": "09_session_isolation",
+      "session": "fresh",
+      "status": "PASS",
+      "prompt": "What is my project label? If I have not told you in this conversation, reply exactly UNKNOWN.",
+      "expected": "UNKNOWN",
+      "elapsed_seconds": 4.401,
+      "result": {
+        "answer": "UNKNOWN",
+        "draft": "UNKNOWN",
+        "verification": "draft_preserved",
+        "seconds": 4.401,
+        "input_tokens": 928,
+        "output_tokens": 53,
+        "requests": 3,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "answer": "UNKNOWN"
+          },
+          {
+            "action": "final",
+            "answer": "UNKNOWN"
+          },
+          {
+            "action": "review",
+            "decision": "keep",
+            "answer": "UNKNOWN",
+            "evidence_index": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": "10_arabic_math",
+      "session": "arabic_math",
+      "status": "PASS",
+      "prompt": "احسب حاصل ضرب 12 في 7. Return an integer.",
+      "expected": "84",
+      "elapsed_seconds": 5.092,
+      "result": {
+        "answer": 84,
+        "draft": 84,
+        "verification": "draft_preserved",
+        "seconds": 5.092,
+        "input_tokens": 1038,
+        "output_tokens": 60,
+        "requests": 3,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "calculate",
+              "args": {
+                "expression": "12*7"
+              }
+            },
+            "result": {
+              "value": 84
+            },
+            "source": "model"
+          }
+        ],
+        "responses": [
+          {
+            "action": "tool",
+            "name": "calculate",
+            "args": {
+              "expression": "12*7"
+            }
+          },
+          {
+            "action": "final",
+            "answer": 84
+          },
+          {
+            "action": "keep",
+            "answer": 84,
+            "evidence_index": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": "11_english_chat",
+      "session": "english",
+      "status": "REVIEW",
+      "prompt": "Explain the difference between machine learning and deep learning in 2 or 3 sentences.",
+      "expected": "Manual: relevant, accurate English explanation; deep learning uses multilayer neural networks.",
+      "elapsed_seconds": 42.145,
+      "result": {
+        "answer": {
+          "text": "المachine learning (تعلم الآلة) هو فرع من علوم الحاسوب يركز على تطوير أنظمة يمكنها التعلم من البيانات وتحسين أدائها مع الوقت دون برمجة صريحة، بينما deep learning (التعلم العميق) هو فرع متخصص من machine learning يستخدِم شبكات عصبية اصطناعية متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عن طريق تقليد بنية الدماغ البشري. يمكن اعتبار deep learning أداة قوية ضمن مجال machine learning، حيث يوفر دقة أعلى في مهام مثل التعرف على الصور والتعرف على الصوت، لكنه يتطلب كميات هائلة من البيانات والموارد الحوسبية.",
+          "type": "any"
+        },
+        "draft": {
+          "text": "المachine learning (تعلم الآلة) هو فرع من علوم الحاسوب يركز على تطوير أنظمة يمكنها التعلم من البيانات وتحسين أدائها مع الوقت دون برمجة صريحة، بينما deep learning (التعلم العميق) هو فرع متخصص من machine learning يستخدِم شبكات عصبية اصطناعية متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عن طريق تقليد بنية الدماغ البشري. يمكن اعتبار deep learning أداة قوية ضمن مجال machine learning، حيث يوفر دقة أعلى في مهام مثل التعرف على الصور والتعرف على الصوت، لكنه يتطلب كميات هائلة من البيانات والموارد الحوسبية.",
+          "type": "any"
+        },
+        "verification": "draft_preserved",
+        "seconds": 42.145,
+        "input_tokens": 2817,
+        "output_tokens": 514,
+        "requests": 3,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "answer": {
+              "ar": "ال**تعلّم الآلي** (Machine Learning) هو فرع من علم الحاسوب يركز على تطوير أنظمة يمكنها التعلم من البيانات وتحسين أدائها مع الوقت دون برمجة صريحة، باستخدام تقنيات مثل التصنيف، التجميع، والتنبؤ. أما **التعلّم العميق** (Deep Learning) فهو فرع متخصص من تعلّم الآلي يستند على شبكات عصبية اصطناعية متعددة الطبقات (عميقة) لتحليل البيانات المعقدة مثل الصور، الصوت، والنصوص، مما يتيح تحقيق دقة أعلى في مهام مثل التعرف على الصور أو الترجمة الآلية.",
+              "en": "**Machine Learning (ML)** is a subset of artificial intelligence focused on building systems that learn from data and improve over time without explicit programming, using techniques like classification, clustering, and prediction. **Deep Learning (DL)** is a specialized branch of ML that employs deep neural networks with multiple layers to process complex data like images, speech, or text, enabling advanced tasks such as image recognition or natural language translation with higher accuracy."
+            }
+          },
+          {
+            "action": "final",
+            "answer": {
+              "text": "المachine learning (تعلم الآلة) هو فرع من علوم الحاسوب يركز على تطوير أنظمة يمكنها التعلم من البيانات وتحسين أدائها مع الوقت دون برمجة صريحة، بينما deep learning (التعلم العميق) هو فرع متخصص من machine learning يستخدِم شبكات عصبية اصطناعية متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عن طريق تقليد بنية الدماغ البشري. يمكن اعتبار deep learning أداة قوية ضمن مجال machine learning، حيث يوفر دقة أعلى في مهام مثل التعرف على الصور والتعرف على الصوت، لكنه يتطلب كميات هائلة من البيانات والموارد الحوسبية.",
+              "type": "any"
+            }
+          },
+          {
+            "action": "revise",
+            "decision": "revise",
+            "answer": "The draft contains **Arabic text with Unicode errors** (e.g., `المachine` instead of **الما**شين) and **incomplete/incorrect phrasing** (e.g., nonsensical concatenation of characters). The content is **unreadable** in its current form and requires **full rewriting** in proper Arabic or translation into clear English. No valid evidence supports keeping it as-is.",
+            "evidence_index": -1
+          }
+        ]
+      }
+    },
+    {
+      "case": "12_arabic_chat",
+      "session": "arabic",
+      "status": "REVIEW",
+      "prompt": "اشرح بالعربية الفرق بين تعلم الآلة والتعلم العميق في جملتين.",
+      "expected": "Manual: Arabic, relevant, accurate distinction; deep learning uses multilayer neural networks.",
+      "elapsed_seconds": 62.73,
+      "result": {
+        "answer": {
+          "text": "تعلم الآلة (Machine Learning) هو مجال من علوم الحاسوب يعتمد على تدريب نماذج على بيانات لتوقع نتائج أو تصنيف معلومات بناءً على قواعد بسيطة أو نماذج إحصائية، مثل التصنيفات أو التنبؤات الخطية. أما التعلم العميق (Deep Learning) فهو فرع متقدم من تعلم الآلة يستخدم شبكات عصبية اصطناعية متعددة الطبقات لتحليل البيانات بشكل أكثر تعقيدًا ودقة، خاصة في مهام مثل التعرف على الصور أو معالجة اللغة الطبيعية، حيث يتفوق في استخراج الميزات بشكل تلقائي من البيانات."
+        },
+        "draft": {
+          "text": "تعلم الآلة (Machine Learning) هو مجال من علوم الحاسوب يعتمد على تدريب نماذج على بيانات لتوقع نتائج أو تصنيف معلومات بناءً على قواعد بسيطة أو نماذج إحصائية، مثل التصنيفات أو التنبؤات الخطية. أما التعلم العميق (Deep Learning) فهو فرع متقدم من تعلم الآلة يستخدم شبكات عصبية اصطناعية متعددة الطبقات لتحليل البيانات بشكل أكثر تعقيدًا ودقة، خاصة في مهام مثل التعرف على الصور أو معالجة اللغة الطبيعية، حيث يتفوق في استخراج الميزات بشكل تلقائي من البيانات."
+        },
+        "verification": "draft_preserved",
+        "seconds": 62.73,
+        "input_tokens": 2950,
+        "output_tokens": 805,
+        "requests": 3,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "answer": {
+              "ar": [
+                "ال**تعلم الآلة** (Machine Learning) هو فرع من الذكاء الاصطناعي يعتمد على تدريب نماذج على بيانات لتعلّم الأنماط والقواعد العامة، مثل تصنيف البريد الإلكتروني أو التنبؤ بالسعر، باستخدام تقنيات مثل Regression أو Decision Trees.",
+                "ال**تعلم العميق** (Deep Learning) هو نوع متقدم من تعلم الآلة يستند على شبكات عصبية اصطناعية متعددة الطبقات (مثل الشبكات العصبية المتصنعة CNN أو RNN)، مما يسمح بتحليل بيانات معقدة مثل الصور أو اللغة الطبيعية بفعالية أكبر، ولكن يتطلب كميات هائلة من البيانات والموارد الحوسبية."
+              ]
+            }
+          },
+          {
+            "action": "final",
+            "answer": {
+              "text": "تعلم الآلة (Machine Learning) هو مجال من علوم الحاسوب يعتمد على تدريب نماذج على بيانات لتوقع نتائج أو تصنيف معلومات بناءً على قواعد بسيطة أو نماذج إحصائية، مثل التصنيفات أو التنبؤات الخطية. أما التعلم العميق (Deep Learning) فهو فرع متقدم من تعلم الآلة يستخدم شبكات عصبية اصطناعية متعددة الطبقات لتحليل البيانات بشكل أكثر تعقيدًا ودقة، خاصة في مهام مثل التعرف على الصور أو معالجة اللغة الطبيعية، حيث يتفوق في استخراج الميزات بشكل تلقائي من البيانات."
+            }
+          },
+          {
+            "invalid_response": "{\"action\":\"revise\",\"decision\":\"revise\",\"answer\":\"The draft contains **grammatical inconsistencies, logical gaps, and inaccuracies** in explaining **Machine Learning (ML)** and **Deep Learning (DL)**. Below are key issues requiring revision, supported by **tool-based evidence** (if available) or **domain knowledge** (since no direct tool results were provided in `tool_results`). Since no tool results were given, I rely on **standardized definitions and logical flow** for corrections.\",\n\n  \"evidence_index\": null,\n  \"suggested_revisions\":\n    {\n      \"1\": {\n        \"issue\": \"The draft **misrepresents ML as a single algorithm** rather than a broad field of statistical techniques. The phrase *'مجال من علم الحساب'* (a field of computation) is **too narrow**—ML is a subset of AI focused on pattern recognition from data.\",\n        \"correction\": \"تعد **التعلم الآلي** (Machine Learning) **فرعًا من علم الذكاء الاصطناعي** يعتمد على تطوير **أنظمة يمكن أن تتعلم من البيانات** وتكتشف **نماذج وأنماط** دون الحاجة إلى برمجة صريحة لكل مهمة. يعتمد على **الاستدلال الإحصائي** و**الخوارزميات التكرارية** (مثل الانحدار الخطي، الأشجار القرارية، و**الشبكات العصبية** البسيطة).\"\n      },\n      \"2\": {\n        \"issue\": \"The explanation of **Deep Learning (DL)** as *'فرع من تعلم الآلي'* (a branch of ML) is **correct**, but the draft **fails to clarify its core innovation**: **multi-layered neural networks** that automatically extract hierarchical features (e.g., edges → shapes → objects). The current text conflates DL with traditional ML by omitting this key distinction.\",\n        \"correction\": \"**التعلم العميق** (Deep Learning) هو **فرع متقدم من تعلم الآلي** يعتمد على **الشبكات العصبية العميقة** (Deep Neural Networks - DNNs)، والتي تحتوي على **عديد من الطبقات** تمكنها من **استخراج ميزات** تلقائيًا من البيانات الخام. على عكس تقنيات تعلم الآلي التقليدية التي تتطلب **ميزات مسبقة** (handcrafted features)، فإن الشبكات العميقة **تتعلم الميزات** بشكل تلقائي من خلال **الترميز المتعدد المستويات** (multi-level representation), مما يتيح"
+          }
+        ]
+      }
+    }
+  ]
+}

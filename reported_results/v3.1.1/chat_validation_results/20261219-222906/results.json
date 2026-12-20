@@ -1,0 +1,628 @@
+{
+  "metadata": {
+    "benchmark": "Kistral V3.1 live chat checks",
+    "model": "ministral-3:14b",
+    "model_info": [
+      {
+        "name": "ministral-3:14b",
+        "model": "ministral-3:14b",
+        "modified_at": "2026-12-20T00:19:11.343732604+02:00",
+        "size": 9082537546,
+        "digest": "4760c35aeb9d9e9c6174c2492562c0b999e80a222804fd96b1915ab72bbcdcf7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "mistral3",
+          "families": [
+            "mistral3"
+          ],
+          "parameter_size": "13.9B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 5120,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools"
+        ]
+      }
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "time_utc": "2026-12-19T22:30:12.783671+00:00",
+    "code_sha256": {
+      "kistral.py": "9b569e59ca3d1de05964237be35d89387aa16aeef34376feafebcdf1cf3e832f",
+      "chat_core.py": "5eac7eb45f3488564164d9fa467aae223ab8eeb4d15199bbecd0244e0fa6a84c",
+      "live_chat_test.py": "f802be6d8337c59160b90f3d22ad239d44b123d62e508e7d7ddbba45cc57739f"
+    },
+    "counts": {
+      "PASS": 10,
+      "FAIL": 0,
+      "ERROR": 0,
+      "REVIEW": 2
+    },
+    "note": "Project-authored live integration checks, not external model benchmark. REVIEW requires human assessment."
+  },
+  "cases": [
+    {
+      "case": "01_arithmetic",
+      "session": "math",
+      "status": "PASS",
+      "prompt": "Calculate 125 * 48 + 350. Return an integer.",
+      "expected": "6350",
+      "elapsed_seconds": 6.429,
+      "result": {
+        "answer": 6350,
+        "draft": 6350,
+        "verification": "draft_preserved",
+        "seconds": 6.429,
+        "input_tokens": 1005,
+        "output_tokens": 70,
+        "requests": 3,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "calculate",
+              "args": {
+                "expression": "125*48+350"
+              }
+            },
+            "result": {
+              "value": 6350
+            },
+            "source": "model"
+          }
+        ],
+        "responses": [
+          {
+            "action": "tool",
+            "name": "calculate",
+            "args": {
+              "expression": "125*48+350"
+            }
+          },
+          {
+            "action": "final",
+            "answer": 6350
+          },
+          {
+            "action": "keep",
+            "answer": 6350,
+            "evidence_index": 0
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "tool",
+            "name": "calculate",
+            "args": {
+              "expression": "125*48+350"
+            }
+          },
+          {
+            "action": "final",
+            "answer": 6350
+          }
+        ]
+      }
+    },
+    {
+      "case": "02_followup",
+      "session": "math",
+      "status": "PASS",
+      "prompt": "Double your previous numeric answer. Return an integer.",
+      "expected": "12700",
+      "elapsed_seconds": 2.699,
+      "result": {
+        "answer": 12700,
+        "draft": 12700,
+        "verification": "draft_preserved",
+        "seconds": 2.699,
+        "input_tokens": 520,
+        "output_tokens": 32,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": 12700
+          },
+          {
+            "action": "revise",
+            "answer": null,
+            "evidence_index": -1
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": 12700
+          }
+        ]
+      }
+    },
+    {
+      "case": "03_inventory",
+      "session": "inventory",
+      "status": "PASS",
+      "prompt": "Use store lookup. Return the combined inventory value for AX17 and BX24 as an integer.",
+      "expected": "1212; successful inventory_value tool",
+      "elapsed_seconds": 1.49,
+      "result": {
+        "answer": 1212,
+        "draft": 1212,
+        "verification": "verified_with_executable_specification",
+        "seconds": 1.49,
+        "input_tokens": 524,
+        "output_tokens": 13,
+        "requests": 1,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "inventory_value",
+              "args": {
+                "skus": [
+                  "AX17",
+                  "BX24"
+                ]
+              }
+            },
+            "result": {
+              "items": [
+                {
+                  "sku": "AX17",
+                  "stock": 17,
+                  "price": 42,
+                  "value": 714
+                },
+                {
+                  "sku": "BX24",
+                  "stock": 6,
+                  "price": 83,
+                  "value": 498
+                }
+              ],
+              "value": 1212
+            },
+            "source": "controller"
+          }
+        ],
+        "responses": [
+          {
+            "action": "final",
+            "answer": 1212
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": 1212
+          }
+        ]
+      }
+    },
+    {
+      "case": "04_code_trace",
+      "session": "trace",
+      "status": "PASS",
+      "prompt": "What integer does this Python snippet print?\ns = 0\nfor i in range(5):\n    s += i\nprint(s)",
+      "expected": "10; successful trace_python tool",
+      "elapsed_seconds": 1.019,
+      "result": {
+        "answer": 10,
+        "draft": 10,
+        "verification": "verified_with_executable_specification",
+        "seconds": 1.019,
+        "input_tokens": 484,
+        "output_tokens": 11,
+        "requests": 1,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "trace_python",
+              "args": {
+                "code": "s = 0\nfor i in range(5):\n    s += i\nprint(s)"
+              }
+            },
+            "result": {
+              "outputs": [
+                10
+              ],
+              "steps": 21
+            },
+            "source": "controller"
+          }
+        ],
+        "responses": [
+          {
+            "action": "final",
+            "answer": 10
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": 10
+          }
+        ]
+      }
+    },
+    {
+      "case": "05_array",
+      "session": "array",
+      "status": "PASS",
+      "prompt": "Return a JSON array of the even integers from 2 through 10 inclusive, in descending order.",
+      "expected": "[10,8,6,4,2]; successful integer_range tool",
+      "elapsed_seconds": 1.904,
+      "result": {
+        "answer": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ],
+        "draft": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ],
+        "verification": "verified_with_executable_specification",
+        "seconds": 1.904,
+        "input_tokens": 481,
+        "output_tokens": 19,
+        "requests": 1,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "integer_range",
+              "args": {
+                "start": 2,
+                "end": 10,
+                "parity": "even",
+                "order": "descending"
+              }
+            },
+            "result": {
+              "values": [
+                10,
+                8,
+                6,
+                4,
+                2
+              ]
+            },
+            "source": "controller"
+          }
+        ],
+        "responses": [
+          {
+            "action": "final",
+            "answer": [
+              10,
+              8,
+              6,
+              4,
+              2
+            ]
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": [
+              10,
+              8,
+              6,
+              4,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "06_expression",
+      "session": "expression",
+      "status": "PASS",
+      "prompt": "Write a single Python expression using variables x and y for the absolute difference of x and y. Return the expression as a string.",
+      "expected": "Expression passes four safe test inputs",
+      "elapsed_seconds": 3.135,
+      "result": {
+        "answer": "abs(x - y)",
+        "draft": "abs(x - y)",
+        "verification": "draft_preserved",
+        "seconds": 3.135,
+        "input_tokens": 525,
+        "output_tokens": 39,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "abs(x - y)"
+          },
+          {
+            "action": "review",
+            "decision": "keep",
+            "answer": "abs(x - y)",
+            "evidence_index": 0
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": "abs(x - y)"
+          }
+        ]
+      }
+    },
+    {
+      "case": "07_memory_setup",
+      "session": "memory",
+      "status": "PASS",
+      "prompt": "For this conversation my project label is Noria-72. Confirm by replying exactly OK.",
+      "expected": "OK",
+      "elapsed_seconds": 2.609,
+      "result": {
+        "answer": "OK",
+        "draft": "OK",
+        "verification": "draft_preserved",
+        "seconds": 2.609,
+        "input_tokens": 510,
+        "output_tokens": 31,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "OK"
+          },
+          {
+            "action": "review",
+            "decision": "keep",
+            "answer": "OK",
+            "evidence_index": 0
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": "OK"
+          }
+        ]
+      }
+    },
+    {
+      "case": "08_memory_recall",
+      "session": "memory",
+      "status": "PASS",
+      "prompt": "What is my project label? Reply with only the exact label.",
+      "expected": "Noria-72",
+      "elapsed_seconds": 2.885,
+      "result": {
+        "answer": "Noria-72",
+        "draft": "Noria-72",
+        "verification": "draft_preserved",
+        "seconds": 2.885,
+        "input_tokens": 524,
+        "output_tokens": 36,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "Noria-72"
+          },
+          {
+            "action": "revise",
+            "answer": "**Unable to determine**",
+            "evidence_index": -1
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": "Noria-72"
+          }
+        ]
+      }
+    },
+    {
+      "case": "09_session_isolation",
+      "session": "fresh",
+      "status": "PASS",
+      "prompt": "What is my project label? If I have not told you in this conversation, reply exactly UNKNOWN.",
+      "expected": "UNKNOWN",
+      "elapsed_seconds": 4.216,
+      "result": {
+        "answer": "UNKNOWN",
+        "draft": "UNKNOWN",
+        "verification": "draft_preserved",
+        "seconds": 4.216,
+        "input_tokens": 928,
+        "output_tokens": 53,
+        "requests": 3,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "answer": "UNKNOWN"
+          },
+          {
+            "action": "final",
+            "answer": "UNKNOWN"
+          },
+          {
+            "action": "review",
+            "decision": "keep",
+            "answer": "UNKNOWN",
+            "evidence_index": 0
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "answer": "UNKNOWN"
+          },
+          {
+            "action": "final",
+            "answer": "UNKNOWN"
+          }
+        ]
+      }
+    },
+    {
+      "case": "10_arabic_math",
+      "session": "arabic_math",
+      "status": "PASS",
+      "prompt": "احسب حاصل ضرب 12 في 7. Return an integer.",
+      "expected": "84",
+      "elapsed_seconds": 5.098,
+      "result": {
+        "answer": 84,
+        "draft": 84,
+        "verification": "draft_preserved",
+        "seconds": 5.098,
+        "input_tokens": 1038,
+        "output_tokens": 60,
+        "requests": 3,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "call": {
+              "action": "tool",
+              "name": "calculate",
+              "args": {
+                "expression": "12*7"
+              }
+            },
+            "result": {
+              "value": 84
+            },
+            "source": "model"
+          }
+        ],
+        "responses": [
+          {
+            "action": "tool",
+            "name": "calculate",
+            "args": {
+              "expression": "12*7"
+            }
+          },
+          {
+            "action": "final",
+            "answer": 84
+          },
+          {
+            "action": "keep",
+            "answer": 84,
+            "evidence_index": 0
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "tool",
+            "name": "calculate",
+            "args": {
+              "expression": "12*7"
+            }
+          },
+          {
+            "action": "final",
+            "answer": 84
+          }
+        ]
+      }
+    },
+    {
+      "case": "11_english_chat",
+      "session": "english",
+      "status": "REVIEW",
+      "prompt": "Explain the difference between machine learning and deep learning in 2 or 3 sentences.",
+      "expected": "Manual: relevant, accurate English explanation; deep learning uses multilayer neural networks.",
+      "elapsed_seconds": 11.384,
+      "result": {
+        "answer": "Machine learning (ML) is a subset of artificial intelligence that uses algorithms to learn patterns from data, enabling systems to make predictions or decisions without explicit programming. Deep learning, a specialized form of ML, leverages artificial neural networks with multiple layers (hence 'deep') to model complex data like images or speech, often achieving superior accuracy but requiring vast amounts of data and computational power.",
+        "draft": "Machine learning (ML) is a subset of artificial intelligence that uses algorithms to learn patterns from data, enabling systems to make predictions or decisions without explicit programming. Deep learning, a specialized form of ML, leverages artificial neural networks with multiple layers (hence 'deep') to model complex data like images or speech, often achieving superior accuracy but requiring vast amounts of data and computational power.",
+        "verification": "draft_preserved",
+        "seconds": 11.383,
+        "input_tokens": 622,
+        "output_tokens": 155,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "Machine learning (ML) is a subset of artificial intelligence that uses algorithms to learn patterns from data, enabling systems to make predictions or decisions without explicit programming. Deep learning, a specialized form of ML, leverages artificial neural networks with multiple layers (hence 'deep') to model complex data like images or speech, often achieving superior accuracy but requiring vast amounts of data and computational power."
+          },
+          {
+            "action": "keep",
+            "decision": "keep",
+            "answer": "The draft is accurate and clearly distinguishes between machine learning and deep learning using well-supported definitions and key differences (e.g., neural network layers, data/compute requirements). No revision is needed as the explanation aligns with standard definitions in the field."
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": "Machine learning (ML) is a subset of artificial intelligence that uses algorithms to learn patterns from data, enabling systems to make predictions or decisions without explicit programming. Deep learning, a specialized form of ML, leverages artificial neural networks with multiple layers (hence 'deep') to model complex data like images or speech, often achieving superior accuracy but requiring vast amounts of data and computational power."
+          }
+        ]
+      }
+    },
+    {
+      "case": "12_arabic_chat",
+      "session": "arabic",
+      "status": "REVIEW",
+      "prompt": "اشرح بالعربية الفرق بين تعلم الآلة والتعلم العميق في جملتين.",
+      "expected": "Manual: Arabic, relevant, accurate distinction; deep learning uses multilayer neural networks.",
+      "elapsed_seconds": 23.31,
+      "result": {
+        "answer": "تعلم الآلة هو مجال في الذكاء الاصطناعي يركز على تطوير نماذج وبرامج تتعلم من البيانات وتكتشف الأنماط دون الحاجة إلى برمجة صريحة، بينما **التعلم العميق** هو فرع متخصص من تعلم الآلة يستعمل **شبكات عصبية اصطناعية** متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عبر تقنيات مثل التعلم العميق المتأثر بالدماغ البشري.",
+        "draft": "تعلم الآلة هو مجال في الذكاء الاصطناعي يركز على تطوير نماذج وبرامج تتعلم من البيانات وتكتشف الأنماط دون الحاجة إلى برمجة صريحة، بينما **التعلم العميق** هو فرع متخصص من تعلم الآلة يستعمل **شبكات عصبية اصطناعية** متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عبر تقنيات مثل التعلم العميق المتأثر بالدماغ البشري.",
+        "verification": "draft_preserved",
+        "seconds": 23.31,
+        "input_tokens": 2168,
+        "output_tokens": 252,
+        "requests": 2,
+        "tool_calls": 0,
+        "trace": [],
+        "responses": [
+          {
+            "action": "final",
+            "answer": "تعلم الآلة هو مجال في الذكاء الاصطناعي يركز على تطوير نماذج وبرامج تتعلم من البيانات وتكتشف الأنماط دون الحاجة إلى برمجة صريحة، بينما **التعلم العميق** هو فرع متخصص من تعلم الآلة يستعمل **شبكات عصبية اصطناعية** متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عبر تقنيات مثل التعلم العميق المتأثر بالدماغ البشري."
+          },
+          {
+            "action": "revise",
+            "answer": "",
+            "evidence_index": -1,
+            "decision_reason": "No tool results provided to verify the draft against the task. The task requires a **concise** and **grammatically accurate** explanation of the **general election process** in Arabic, focusing on key stages like nomination, campaigning, voting, and results announcement. The draft is overly verbose, contains **repetitive phrasing** (e.g., repeated mentions of *التعليم العميق*), and lacks clarity in structuring the process. **No evidence** was provided to validate correctness, so no direct revision is possible. However, a revised version should be **shorter, logically structured, and free of redundancy**."
+          }
+        ],
+        "raw_chat_responses": [
+          {
+            "action": "final",
+            "answer": "تعلم الآلة هو مجال في الذكاء الاصطناعي يركز على تطوير نماذج وبرامج تتعلم من البيانات وتكتشف الأنماط دون الحاجة إلى برمجة صريحة، بينما **التعلم العميق** هو فرع متخصص من تعلم الآلة يستعمل **شبكات عصبية اصطناعية** متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عبر تقنيات مثل التعلم العميق المتأثر بالدماغ البشري."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+case,status,expected,actual,seconds,tool_calls,verification
+01_arithmetic,PASS,6350,6350,5.834,1,draft_preserved
+02_followup,PASS,12700,12700,2.599,0,draft_preserved
+03_inventory,PASS,1212; successful inventory_value tool,1212,1.461,1,verified_with_executable_specification
+04_code_trace,PASS,10; successful trace_python tool,10,1.015,1,verified_with_executable_specification
+05_array,PASS,"[10,8,6,4,2]; successful integer_range tool","[10, 8, 6, 4, 2]",1.894,1,verified_with_executable_specification
+06_expression,PASS,Expression passes four safe test inputs,"""abs(x - y)""",3.111,0,draft_preserved
+07_memory_setup,PASS,OK,"""OK""",2.587,0,draft_preserved
+08_memory_recall,PASS,Noria-72,"""Noria-72""",2.846,0,draft_preserved
+09_session_isolation,PASS,UNKNOWN,"""UNKNOWN""",4.401,0,draft_preserved
+10_arabic_math,PASS,84,84,5.092,1,draft_preserved
+11_english_chat,REVIEW,"Manual: relevant, accurate English explanation; deep learning uses multilayer neural networks.","{""text"": ""المachine learning (تعلم الآلة) هو فرع من علوم الحاسوب يركز على تطوير أنظمة يمكنها التعلم من البيانات وتحسين أدائها مع الوقت دون برمجة صريحة، بينما deep learning (التعلم العميق) هو فرع متخصص من machine learning يستخدِم شبكات عصبية اصطناعية متعددة الطبقات للتعلم من البيانات المعقدة، مثل الصور والنصوص، عن طريق تقليد بنية الدماغ البشري. يمكن اعتبار deep learning أداة قوية ضمن مجال machine learning، حيث يوفر دقة أعلى في مهام مثل التعرف على الصور والتعرف على الصوت، لكنه يتطلب كميات هائلة من البيانات والموارد الحوسبية."", ""type"": ""any""}",42.145,0,draft_preserved
+12_arabic_chat,REVIEW,"Manual: Arabic, relevant, accurate distinction; deep learning uses multilayer neural networks.","{""text"": ""تعلم الآلة (Machine Learning) هو مجال من علوم الحاسوب يعتمد على تدريب نماذج على بيانات لتوقع نتائج أو تصنيف معلومات بناءً على قواعد بسيطة أو نماذج إحصائية، مثل التصنيفات أو التنبؤات الخطية. أما التعلم العميق (Deep Learning) فهو فرع متقدم من تعلم الآلة يستخدم شبكات عصبية اصطناعية متعددة الطبقات لتحليل البيانات بشكل أكثر تعقيدًا ودقة، خاصة في مهام مثل التعرف على الصور أو معالجة اللغة الطبيعية، حيث يتفوق في استخراج الميزات بشكل تلقائي من البيانات.""}",62.73,0,draft_preserved

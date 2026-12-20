@@ -2,6 +2,7 @@
 """Kistral-14B v3: bounded tools, evidence-preserving verification, local benchmark."""
 import argparse, ast, csv, json, math, operator, pathlib, platform, re, statistics, time, urllib.request
 import kistral_v1 as v1
+from ollama_errors import RepeatLimitError
 import kistral_v2 as v2
 BASE=v1.BASE
 MAX_NODES=200
@@ -14,7 +15,7 @@ def number(x):
     if type(x) not in (int,float,bool) or not math.isfinite(x) or abs(x)>10**12:
         raise ValueError("numeric bound exceeded")
     return x
-def trace_python(code):
+def trace_python(code, *, allow_strings=False):
     """Interpret a restricted Python AST. No exec/eval, filesystem or shell."""
     if not isinstance(code,str) or len(code)>3000: raise ValueError("code length limit")
     tree=ast.parse(code)
@@ -26,10 +27,26 @@ def trace_python(code):
         if steps>MAX_STEPS: raise ValueError("step budget exceeded")
     def exp(n):
         tick()
-        if isinstance(n,ast.Constant): return number(n.value)
+        if isinstance(n,ast.Constant):
+            if allow_strings and type(n.value)==str and len(n.value)<=3000:return n.value
+            return number(n.value)
+        if allow_strings and isinstance(n,ast.Subscript):
+            value=exp(n.value)
+            if type(value)!=str:raise ValueError("only string indexing is supported")
+            def index(x):
+                if x is None:return None
+                v=exp(x)
+                if type(v)!=int:raise ValueError("integer index required")
+                return v
+            if isinstance(n.slice,ast.Slice):return value[slice(index(n.slice.lower),index(n.slice.upper),index(n.slice.step))]
+            return value[index(n.slice)]
+        if allow_strings and isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=="len" and len(n.args)==1 and not n.keywords:
+            value=exp(n.args[0])
+            if type(value)!=str:raise ValueError("only string length is supported")
+            return len(value)
         if isinstance(n,ast.Name) and n.id in env: return env[n.id]
-        if isinstance(n,ast.BinOp) and type(n.op) in OPS: return number(OPS[type(n.op)](exp(n.left),exp(n.right)))
-        if isinstance(n,ast.UnaryOp) and isinstance(n.op,(ast.UAdd,ast.USub)): return number(exp(n.operand)*(1 if isinstance(n.op,ast.UAdd) else -1))
+        if isinstance(n,ast.BinOp) and type(n.op) in OPS: return number(OPS[type(n.op)](number(exp(n.left)),number(exp(n.right))))
+        if isinstance(n,ast.UnaryOp) and isinstance(n.op,(ast.UAdd,ast.USub)): return number(number(exp(n.operand))*(1 if isinstance(n.op,ast.UAdd) else -1))
         if isinstance(n,ast.Compare) and len(n.ops)==1 and type(n.ops[0]) in OPS: return OPS[type(n.ops[0])](exp(n.left),exp(n.comparators[0]))
         if isinstance(n,ast.IfExp):return exp(n.body if exp(n.test) else n.orelse)
         if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id in ("min","max","abs") and not n.keywords: return number({"min":min,"max":max,"abs":abs}[n.func.id](*map(exp,n.args)))
@@ -40,7 +57,7 @@ def trace_python(code):
             if isinstance(s,ast.Assign) and len(s.targets)==1 and isinstance(s.targets[0],ast.Name):
                 env[s.targets[0].id]=exp(s.value)
             elif isinstance(s,ast.AugAssign) and isinstance(s.target,ast.Name) and s.target.id in env and type(s.op) in OPS:
-                env[s.target.id]=number(OPS[type(s.op)](env[s.target.id],exp(s.value)))
+                env[s.target.id]=number(OPS[type(s.op)](number(env[s.target.id]),number(exp(s.value))))
             elif isinstance(s,ast.If):
                 block(s.body if exp(s.test) else s.orelse)
             elif isinstance(s,ast.For) and isinstance(s.target,ast.Name) and isinstance(s.iter,ast.Call) and isinstance(s.iter.func,ast.Name) and s.iter.func.id=="range" and not s.iter.keywords and not s.orelse:
@@ -56,6 +73,7 @@ def trace_python(code):
             else: raise ValueError("unsupported statement: "+type(s).__name__)
     # Reject unsupported syntax everywhere, including unreachable branches.
     allowed=(ast.Module,ast.Assign,ast.AugAssign,ast.For,ast.If,ast.Expr,ast.Name,ast.Load,ast.Store,ast.Call,ast.Constant,ast.BinOp,ast.UnaryOp,ast.Compare,ast.IfExp,ast.UAdd,ast.USub,*OPS)
+    if allow_strings:allowed=(*allowed,ast.Subscript,ast.Slice)
     if any(not isinstance(n,allowed) for n in ast.walk(tree)): raise ValueError("unsupported syntax")
     block(tree.body)
     if not outputs: raise ValueError("no print output")
@@ -87,6 +105,7 @@ def tools(name,args):
             x,y=number(args["x"]),number(args["y"])
             return {"value":trace_python(f"x={x!r}\ny={y!r}\nprint({src})")["outputs"][0]}
         if name=="trace_python":return trace_python(args["code"])
+        if name=="trace_python_strings":return trace_python(args["code"],allow_strings=True)
         if name=="integer_range":return integer_range(**args)
         return v1.tool(name,args)
     except Exception as e:return {"error":str(e)}
@@ -135,9 +154,9 @@ def contract(prompt):
     return None
 def request(messages,budget=512):
     return v1.request(messages,budget)
-def run(prompt,call=request):
+def run(prompt,call=request,*,skip_unneeded_review=False, direct_evidence=False, tolerate_review_timeout=False, use_contract=True, tolerate_review_repeat=False):
     start=time.monotonic();responses=[];trace=[];inp=out=0;seen=set();draft=None
-    typ=typed(prompt); evidence=contract(prompt)
+    typ=typed(prompt); evidence=contract(prompt) if use_contract else None
     def ask(messages,budget=512):
         nonlocal inp,out
         obj,i,o=call(messages,budget);inp+=i;out+=o;responses.append(obj);return obj
@@ -146,7 +165,7 @@ def run(prompt,call=request):
     if evidence:
         e={"call":{"action":"tool","name":evidence["name"],"args":evidence["args"]},"result":evidence["result"],"source":"controller"}
         trace.append(e);msgs.append({"role":"user","content":"Trusted tool result for the exact task: "+json.dumps(e)})
-    for i in range(1 if evidence else 5):
+    for i in range(0 if evidence and direct_evidence else (1 if evidence else 5)):
         obj=ask(msgs)
         if obj.get("action")=="final" and valid_type(obj.get("answer"),typ):draft=obj["answer"];break
         if obj.get("action")=="tool":
@@ -159,12 +178,22 @@ def run(prompt,call=request):
     # Evidence from the exact user-provided specification takes precedence over an LLM draft.
     if evidence and valid_type(evidence["answer"],typ):
         answer=evidence["answer"]; decision="verified_with_executable_specification"
+    elif draft is not None and skip_unneeded_review and not trace and typ=="any":
+        answer=draft;decision="unreviewed_draft"
     elif draft is not None:
         # An independent review may identify errors, but a changed answer needs successful
         # external evidence. Preserve a valid draft where review has no objective evidence.
-        review=ask([{"role":"system","content":'Review the draft using actual tool evidence. Return compact JSON {"action":"review","decision":"keep" or "revise","answer":...,"evidence_index":0}. Revise only if a successful tool result directly supports the corrected answer. evidence_index refers to zero-based tool result index. No invented evidence.'},
-                    {"role":"user","content":json.dumps({"task":prompt,"draft":draft,"answer_type":typ,"tool_results":trace})}])
-        answer=draft;decision="draft_preserved"
+        try:
+            review=ask([{"role":"system","content":'Review the draft using actual tool evidence. Return compact JSON {"action":"review","decision":"keep" or "revise","answer":...,"evidence_index":0}. Revise only if a successful tool result directly supports the corrected answer. evidence_index refers to zero-based tool result index. No invented evidence.'},
+                        {"role":"user","content":json.dumps({"task":prompt,"draft":draft,"answer_type":typ,"tool_results":trace})}])
+            decision="draft_preserved"
+        except TimeoutError:
+            if not tolerate_review_timeout: raise
+            review={};decision="review_timeout_draft_preserved"
+        except RepeatLimitError:
+            if not tolerate_review_repeat:raise
+            review={};decision="review_repeat_limit_draft_preserved"
+        answer=draft
         idx=review.get("evidence_index")
         if review.get("decision")=="revise" and type(idx)==int and 0<=idx<len(trace) and valid_type(review.get("answer"),typ):
             result=trace[idx]["result"];candidate=review["answer"]
