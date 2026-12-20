@@ -15,7 +15,7 @@ class Job:
         self.finished=False
         path=Path(worker_path or Path(__file__).with_name("job_worker.py"))
         self.process=subprocess.Popen([sys.executable,"-u",str(path)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,text=True,encoding="utf-8",start_new_session=os.name=="posix",bufsize=1)
+            stderr=None,text=True,encoding="utf-8",start_new_session=os.name=="posix",bufsize=1)
         self.thread=threading.Thread(target=self._exchange,args=(payload,),daemon=True)
         self.thread.start()
     def _exchange(self,payload):

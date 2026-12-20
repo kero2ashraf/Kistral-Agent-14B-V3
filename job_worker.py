@@ -45,4 +45,7 @@ def run(payload):
 
 if __name__=="__main__":
     try:run(json.loads(sys.stdin.readline()))
-    except Exception as exc:emit("error",message=friendly_error(exc))
+    except Exception as exc:
+        import traceback
+        traceback.print_exc(file=sys.stderr)
+        emit("error",message=friendly_error(exc))
